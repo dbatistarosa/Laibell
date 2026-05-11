@@ -42,7 +42,9 @@
     "svix": "^1.14.0",
     "konva": "^9.2.0",
     "react-konva": "^18.2.0",
-    "socket.io-client": "^4.7.0"
+    "socket.io-client": "^4.7.0",
+    "fluent-ffmpeg": "^2.1.2",
+    "node-fetch": "^3.3.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
