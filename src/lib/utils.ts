@@ -41,6 +41,25 @@ export const AI_MODELS = {
     cost: 1,
     tier: 'TIER1',
     description: 'Fast & reliable image generation',
+    speed: 'Fast',
+  },
+  DREAMSHAPER: {
+    id: 'tier1-dreamshaper',
+    key: 'dreamshaper-8',
+    name: 'Dreamshaper',
+    cost: 1,
+    tier: 'TIER1',
+    description: 'Creative dream-like images',
+    speed: 'Fast',
+  },
+  DELIBERATE: {
+    id: 'tier1-deliberate',
+    key: 'deliberate-v3',
+    name: 'Deliberate',
+    cost: 1,
+    tier: 'TIER1',
+    description: 'Detailed realistic images',
+    speed: 'Fast',
   },
   SDXL: {
     id: 'tier2-sdxl',
@@ -49,6 +68,25 @@ export const AI_MODELS = {
     cost: 3,
     tier: 'TIER2',
     description: 'High-quality detailed images',
+    speed: 'Medium',
+  },
+  JUGGERNAUT: {
+    id: 'tier2-juggernaut',
+    key: 'juggernaut-xl-v8',
+    name: 'Juggernaut XL',
+    cost: 3,
+    tier: 'TIER2',
+    description: 'Ultra-detailed photorealistic images',
+    speed: 'Medium',
+  },
+  PROTEUS: {
+    id: 'tier2-proteus',
+    key: 'proteus-v0.2',
+    name: 'Proteus',
+    cost: 3,
+    tier: 'TIER2',
+    description: 'Versatile high-quality generation',
+    speed: 'Medium',
   },
   KLING: {
     id: 'tier3-kling',
@@ -57,6 +95,7 @@ export const AI_MODELS = {
     cost: 6,
     tier: 'TIER3',
     description: 'Short form cinematic videos',
+    speed: 'Slow',
   },
   SEEDANCE: {
     id: 'tier4-seedance',
@@ -65,6 +104,7 @@ export const AI_MODELS = {
     cost: 90,
     tier: 'TIER4',
     description: 'Ultra-realistic 4K videos with audio',
+    speed: 'Very Slow',
   },
 };
 

@@ -1,7 +1,7 @@
 import { UserButton, currentUser } from '@clerk/nextjs';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Sparkles, Home, Zap, Plus, BarChart3 } from 'lucide-react';
+import { Sparkles, Home, Zap, Plus, BarChart3, Palette } from 'lucide-react';
 
 export default async function DashboardLayout({
   children,
@@ -24,6 +24,8 @@ export default async function DashboardLayout({
           {[
             { href: '/dashboard', label: 'Dashboard', icon: Home },
             { href: '/dashboard/create', label: 'Create', icon: Plus },
+            { href: '/dashboard/editor', label: 'Editor', icon: Palette },
+            { href: '/dashboard/discover', label: 'Discover', icon: BarChart3 },
             { href: '/dashboard/history', label: 'History', icon: BarChart3 },
           ].map((item) => (
             <Link
