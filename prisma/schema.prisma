@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String      @id @default(cuid())
+  clerkId           String      @unique
+  email             String      @unique
+  name              String?
+  avatar            String?
+  credits           Int         @default(0)
+  subscription      Subscription?
+  generations       Generation[]
+  videos            Video[]
+  upscales          Upscale[]
+  projects          Project[]
+  generationLikes   GenerationLike[]
+  marketplaceListings   MarketplaceListing[]
+  marketplacePurchases  MarketplacePurchase[] @relation("buyer")
+  sellerPurchases   MarketplacePurchase[] @relation("seller")
+  avatars           UserAvatar[]
+  motionCaptures    MotionCapture[]
+  creditTransactions CreditTransaction[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([clerkId])
+  @@index([email])
+}
+
+model Subscription {
+  id                String      @id @default(cuid())
+  userId            String      @unique
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeCustomerId  String?
+  stripeSubId       String?     @unique
+  plan              Plan        @default(STARTER)
+  status            SubStatus   @default(ACTIVE)
+  monthlyCredits    Int
+  nextBillingDate   DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+enum Plan {
+  STARTER
+  CREATOR
+  STUDIO
+  ENTERPRISE
+}
+
+enum SubStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+}
+
+model AIModel {
+  id                String    @id @default(cuid())
+  provider          String
+  modelKey          String    @unique
+  displayName       String
+  description       String?
+  defaultCost       Int       @default(1)
+  estimatedSeconds  Int?
+  active            Boolean   @default(true)
+  maxPromptLength   Int       @default(1000)
+  supportedSizes    String    @default("[\"1024\",\"768\",\"512\"]"
+  modelTier         ModelTier
+  createdAt         DateTime  @default(now())
+
+  generations       Generation[]
+  @@index([provider])
+}
+
+enum ModelTier {
+  TIER1
+  TIER2
+  TIER3
+  TIER4
+}
+
+model Generation {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  modelId           String
+  model             AIModel     @relation(fields: [modelId], references: [id])
+  prompt            String
+  status            GenStatus   @default(PENDING)
+  imageUrl          String?
+  width             Int         @default(1024)
+  height            Int         @default(1024)
+  guidanceScale     Float       @default(7.5)
+  quality           String      @default("high")
+  creditsCost       Int
+  isPublic          Boolean     @default(false)
+  likes             Int         @default(0)
+  parentId          String?
+  parent            Generation? @relation("variations", fields: [parentId], references: [id])
+  variations        Generation[]      @relation("variations")
+  generationLikes   GenerationLike[]
+  marketplaceListings MarketplaceListing[]
+  upscales          Upscale[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([modelId])
+  @@index([status])
+}
+
+enum GenStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model GenerationLike {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generationId      String
+  generation        Generation  @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  createdAt         DateTime    @default(now())
+
+  @@unique([userId, generationId])
+  @@index([userId])
+}
+
+model Video {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt            String
+  duration          Int
+  modelKey          String
+  videoUrl          String?
+  status            VideoStatus @default(PENDING)
+  creditsCost       Int
+  createdAt         DateTime    @default(now())
+
+  @@index([userId])
+}
+
+enum VideoStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Upscale {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generationId      String?
+  generation        Generation? @relation(fields: [generationId], references: [id])
+  inputUrl          String
+  outputUrl         String?
+  scale             Int         @default(2)
+  status            UpscaleStatus @default(PENDING)
+  creditsCost       Int
+  createdAt         DateTime    @default(now())
+
+  @@index([userId])
+}
+
+enum UpscaleStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Project {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  isPublic          Boolean     @default(false)
+  items             ProjectItem[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([userId])
+}
+
+model ProjectItem {
+  id                String      @id @default(cuid())
+  projectId         String
+  project           Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  generationId      String?
+  videoId           String?
+  position          Int
+  createdAt         DateTime    @default(now())
+}
+
+model UserAvatar {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName       String
+  status            AvatarStatus @default(TRAINING)
+  photoCount        Int         @default(0)
+  modelCheckpoint   String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([userId])
+}
+
+enum AvatarStatus {
+  TRAINING
+  READY
+  ERROR
+}
+
+model MotionCapture {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoUrl          String
+  poseData          Json?
+  status            MotionStatus @default(PENDING)
+  createdAt         DateTime    @default(now())
+
+  @@index([userId])
+}
+
+enum MotionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model MarketplaceListing {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generationId      String?
+  generation        Generation? @relation(fields: [generationId], references: [id])
+  title             String
+  description       String?
+  price             Int
+  licenseType       String      @default("personal")
+  salesCount        Int         @default(0)
+  purchases         MarketplacePurchase[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([userId])
+}
+
+model MarketplacePurchase {
+  id                String      @id @default(cuid())
+  buyerId           String
+  buyer             User        @relation("buyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  sellerId          String
+  seller            User        @relation("seller", fields: [sellerId], references: [id], onDelete: Cascade)
+  listingId         String
+  listing           MarketplaceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  amount            Int
+  laibellFee        Int
+  sellerPayout      Int
+  status            String      @default("completed")
+  createdAt         DateTime    @default(now())
+
+  @@index([buyerId])
+  @@index([sellerId])
+}
+
+model CreditTransaction {
+  id                String      @id @default(cuid())
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount            Int
+  reason            String
+  referenceId       String?
+  createdAt         DateTime    @default(now())
+
+  @@index([userId])
+}
