@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { db } from '@/lib/db';
 import { Zap, TrendingUp, Plus } from 'lucide-react';
 import { formatCredits, PRICING_TIERS } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { StatsCard } from '@/components/stats-card';
 
 export default async function DashboardPage() {
   const user = await currentUser();
@@ -32,83 +35,80 @@ export default async function DashboardPage() {
         <p className="mt-2 text-slate-600">Create stunning content with AI</p>
       </div>
 
-      {/* Credits Card */}
+      {/* Stats Grid */}
       <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="card">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-600">Available Credits</p>
-              <p className="mt-2 text-3xl font-bold text-primary-500">
-                {formatCredits(dbUser.credits)}
-              </p>
-            </div>
-            <Zap className="h-8 w-8 text-primary-400" />
-          </div>
-        </div>
-
-        <div className="card">
-          <div>
-            <p className="text-sm font-medium text-slate-600">Current Plan</p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
-              {planInfo ? planInfo.name : 'No Plan'}
-            </p>
-            {planInfo && (
-              <p className="mt-1 text-sm text-slate-600">
-                {formatCredits(planInfo.credits)}/month
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="card flex items-center justify-center">
-          <Link href="/dashboard/create">
-            <button className="btn-primary flex items-center gap-2">
-              <Plus className="h-5 w-5" />
-              Create New
-            </button>
-          </Link>
-        </div>
+        <StatsCard
+          icon={Zap}
+          label="Available Credits"
+          value={formatCredits(dbUser.credits)}
+        />
+        <StatsCard
+          icon={TrendingUp}
+          label="Current Plan"
+          value={planInfo ? planInfo.name : 'No Plan'}
+          subtext={planInfo ? `${formatCredits(planInfo.credits)}/month` : undefined}
+        />
+        <Card className="flex items-center justify-center">
+          <CardContent className="pt-6">
+            <Link href="/dashboard/create">
+              <Button size="lg" className="flex items-center gap-2">
+                <Plus className="h-5 w-5" />
+                Create New
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Recent Generations */}
-      <div className="card">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900">Recent Creations</h2>
-          <Link href="/dashboard/history">
-            <button className="btn-secondary">View All</button>
-          </Link>
-        </div>
-
-        {dbUser.generations.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {dbUser.generations.map((gen) => (
-              <div key={gen.id} className="overflow-hidden rounded-lg border border-slate-200">
-                {gen.imageUrl && (
-                  <img
-                    src={gen.imageUrl}
-                    alt={gen.prompt}
-                    className="h-32 w-full object-cover"
-                  />
-                )}
-                <div className="p-3">
-                  <p className="truncate text-sm font-medium text-slate-900">{gen.prompt}</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {new Date(gen.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="py-8 text-center">
-            <TrendingUp className="mx-auto h-12 w-12 text-slate-300" />
-            <p className="mt-2 text-slate-600">No creations yet. Start creating!</p>
-            <Link href="/dashboard/create">
-              <button className="btn-primary mt-4">Create Your First Image</button>
+      {/* Recent Creations */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-slate-900">Recent Creations</h2>
+            <Link href="/dashboard/history">
+              <Button variant="secondary" size="sm">
+                View All
+              </Button>
             </Link>
           </div>
-        )}
-      </div>
+        </CardHeader>
+        <CardContent>
+          {dbUser.generations.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {dbUser.generations.map((gen) => (
+                <div
+                  key={gen.id}
+                  className="overflow-hidden rounded-lg border border-slate-200 transition-shadow hover:shadow-md"
+                >
+                  {gen.imageUrl && (
+                    <img
+                      src={gen.imageUrl}
+                      alt={gen.prompt}
+                      className="h-32 w-full object-cover"
+                    />
+                  )}
+                  <div className="p-3">
+                    <p className="truncate text-sm font-medium text-slate-900">
+                      {gen.prompt}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {new Date(gen.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 text-center">
+              <TrendingUp className="mx-auto h-12 w-12 text-slate-300" />
+              <p className="mt-2 text-slate-600">No creations yet. Start creating!</p>
+              <Link href="/dashboard/create">
+                <Button className="mt-4">Create Your First Image</Button>
+              </Link>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
